@@ -1,0 +1,40 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* Fondo general */
+.fi-body {
+    background: #f4f7fc !important;
+}
+
+/* Sidebar */
+.fi-sidebar {
+    background: linear-gradient(
+        180deg,
+        #ff8c00 0%,
+        #4caf50 50%,
+        #2196f3 100%
+    ) !important;
+}
+
+/* Logo */
+.fi-sidebar-header {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+/* Menú */
+.fi-sidebar nav a {
+    color: white !important;
+}
+
+.fi-sidebar nav a:hover {
+    background: rgba(255,255,255,.15) !important;
+}
+
+.fi-sidebar nav a.fi-active {
+    background: rgba(255,255,255,.25) !important;
+}
+
+/* Topbar */
+.fi-topbar {
+    background: white !important;
+}

@@ -1,0 +1,50 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+:root {
+    --primary-50: 239 246 255;
+    --primary-500: 59 130 246;
+    --primary-600: 37 99 235;
+}
+
+/* Fondo general */
+.fi-body {
+    background: #f4f7fc !important;
+}
+
+/* Sidebar */
+.fi-sidebar {
+    background: linear-gradient(
+        180deg,
+        #1e40af,
+        #2563eb
+    ) !important;
+}
+
+/* Logo y textos */
+.fi-sidebar-header {
+    background: transparent !important;
+}
+
+.fi-sidebar-nav {
+    background: transparent !important;
+}
+
+/* Tarjetas */
+.fi-section,
+.fi-ta,
+.fi-in-card,
+.fi-widget {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08) !important;
+}
+
+/* Botones */
+.fi-btn-primary {
+    background: #2563eb !important;
+}
+
+/* Topbar */
+.fi-topbar {
+    background: white !important;
+}
