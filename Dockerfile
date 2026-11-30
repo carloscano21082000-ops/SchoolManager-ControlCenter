@@ -6,8 +6,8 @@ RUN apt-get update && apt-get install -y \
     zip \
     libzip-dev \
     libicu-dev \
-    libonig-dev
-
+    libonig-dev \
+    libsqlite3-dev
 RUN docker-php-ext-configure intl
 
 RUN docker-php-ext-install \
