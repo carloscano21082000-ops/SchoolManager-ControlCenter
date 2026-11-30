@@ -48,4 +48,9 @@ RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
 
 EXPOSE 80
 
+RUN php artisan optimize:clear || true
+RUN php artisan view:clear || true
+RUN php artisan route:clear || true
+RUN php artisan config:clear || true
+
 CMD ["apache2-foreground"]
