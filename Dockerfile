@@ -26,6 +26,10 @@ RUN composer install --no-dev --optimize-autoloader
 
 RUN cp .env.example .env || true
 
+RUN echo "APP_DEBUG=true" >> .env
+
+RUN echo "APP_ENV=local" >> .env
+
 RUN php artisan key:generate || true
 
 RUN chown -R www-data:www-data storage bootstrap/cache || true
