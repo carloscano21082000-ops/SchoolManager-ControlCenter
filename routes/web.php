@@ -11,8 +11,9 @@ use App\Models\CodigoLicencia;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('test');
 });
+
 
 /*
 |--------------------------------------------------------------------------
