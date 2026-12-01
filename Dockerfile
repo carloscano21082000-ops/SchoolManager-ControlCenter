@@ -35,6 +35,8 @@ RUN php artisan key:generate --force || true
 
 RUN php artisan migrate --force || true
 
+RUN php artisan db:seed --force || true
+
 RUN a2enmod rewrite
 
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
