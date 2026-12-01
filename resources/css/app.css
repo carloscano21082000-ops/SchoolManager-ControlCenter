@@ -114,3 +114,16 @@ body {
     background: #0f172a !important;
 }
 
+/* ==========================
+   DASHBOARD MODO OSCURO
+========================== */
+
+:root {
+    --dashboard-bg: #ffffff;
+    --dashboard-text: #111827;
+}
+
+.dark {
+    --dashboard-bg: #0f172a;
+    --dashboard-text: #e2e8f0;
+}

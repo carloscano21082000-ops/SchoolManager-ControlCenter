@@ -151,7 +151,8 @@
     </div>
 
     <div style="
-        background:white;
+        background:var(--dashboard-bg,#ffffff);
+        color:var(--dashboard-text,#111827);
         padding:25px;
         border-radius:15px;
         box-shadow:0 3px 15px rgba(0,0,0,.10);
@@ -171,7 +172,8 @@
     </div>
 
     <div style="
-        background:white;
+        background:var(--dashboard-bg,#ffffff);
+        color:var(--dashboard-text,#111827);
         padding:25px;
         border-radius:15px;
         box-shadow:0 3px 15px rgba(0,0,0,.10);
@@ -310,7 +312,8 @@
     </div>
 
 <div style="
-    background:white;
+    background:var(--dashboard-bg,#ffffff);
+    color:var(--dashboard-text,#111827);
     padding:25px;
     border-radius:15px;
     box-shadow:0 3px 15px rgba(0,0,0,.10);
