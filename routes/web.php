@@ -1,7 +1,3 @@
-<?php
-
-use Illuminate\Support\Facades\Route;
-
 Route::get('/', function () {
-    return response('HOLA DESDE RENDER');
-});
+    return '<h1>SCHOOLMANAGER FUNCIONA</h1>';
+
