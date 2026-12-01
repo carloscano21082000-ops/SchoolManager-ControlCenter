@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     libonig-dev \
     libsqlite3-dev
+
 RUN docker-php-ext-configure intl
 
 RUN docker-php-ext-install \
@@ -33,6 +34,16 @@ RUN cp .env.example .env || true
 RUN php artisan key:generate --force || true
 
 RUN php artisan migrate --force || true
+
+RUN php artisan tinker --execute="
+\App\Models\User::updateOrCreate(
+    ['email' => 'admin@schoolmanager.com'],
+    [
+        'name' => 'Admin Render',
+        'password' => bcrypt('12345678')
+    ]
+);
+" || true
 
 RUN a2enmod rewrite
 
