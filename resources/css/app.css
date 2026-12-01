@@ -18,13 +18,25 @@
     --color-primary-900: #1e3a8a;
 }
 
-/* Fondo general */
+/* =========================
+   TEMA CLARO
+========================= */
 
 body {
     background: #f4f7fc !important;
 }
 
-/* Sidebar SchoolManager */
+.fi-topbar {
+    background: white !important;
+}
+
+.fi-main {
+    background: #f4f7fc !important;
+}
+
+/* =========================
+   SIDEBAR SCHOOLMANAGER
+========================= */
 
 .fi-sidebar {
     background: linear-gradient(
@@ -47,10 +59,58 @@ body {
     background: transparent !important;
 }
 
-.fi-topbar {
-    background: white !important;
+/* =========================
+   MODO OSCURO
+========================= */
+
+.dark .fi-main {
+    background: #020617 !important;
 }
 
-.fi-main {
-    background: #f4f7fc !important;
+.dark body {
+    background: #020617 !important;
 }
+
+.dark .fi-topbar {
+    background: #0f172a !important;
+}
+
+.dark .fi-section {
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+}
+
+.dark .fi-section-header {
+    background: #0f172a !important;
+}
+
+.dark .fi-section-content {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+.dark .fi-section-header-heading {
+    color: #ffffff !important;
+}
+
+.dark table {
+    background: #0f172a !important;
+}
+
+.dark .fi-ta-table {
+    background: #0f172a !important;
+}
+
+.dark th {
+    background: #1e293b !important;
+    color: #ffffff !important;
+}
+
+.dark td {
+    color: #e2e8f0 !important;
+}
+
+.dark .fi-ta-content {
+    background: #0f172a !important;
+}
+
