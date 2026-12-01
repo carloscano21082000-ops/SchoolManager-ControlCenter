@@ -35,16 +35,6 @@ RUN php artisan key:generate --force || true
 
 RUN php artisan migrate --force || true
 
-RUN php artisan tinker --execute="
-\App\Models\User::updateOrCreate(
-    ['email' => 'admin@schoolmanager.com'],
-    [
-        'name' => 'Admin Render',
-        'password' => bcrypt('12345678')
-    ]
-);
-" || true
-
 RUN a2enmod rewrite
 
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
