@@ -23,22 +23,21 @@ class CodigoLicenciasTable
                     ->copyMessage('Código copiado')
                     ->copyMessageDuration(1500),
 
+                TextColumn::make('sistema.nombre')
+                    ->label('Sistema')
+                    ->badge()
+                    ->color('primary')
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('plan')
                     ->label('Plan')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'Basico' => 'success',
-                        'Profesional' => 'info',
-                        'Empresarial' => 'warning',
-                        'Ilimitado' => 'danger',
-                        default => 'gray',
-                    }),
+                    ->badge(),
 
                 TextColumn::make('limite_alumnos')
-                    ->label('Alumnos')
+                    ->label('Límite')
                     ->formatStateUsing(
-                        fn ($state) =>
-                        $state >= 999999
+                        fn ($state) => $state >= 999999
                             ? '♾ Ilimitado'
                             : number_format($state)
                     ),
@@ -46,8 +45,7 @@ class CodigoLicenciasTable
                 TextColumn::make('duracion_meses')
                     ->label('Duración')
                     ->formatStateUsing(
-                        fn ($state) =>
-                        $state . ' Meses'
+                        fn ($state) => $state . ' Meses'
                     )
                     ->sortable(),
 
@@ -75,29 +73,17 @@ class CodigoLicenciasTable
                     ->label('Creado')
                     ->dateTime('d/m/Y H:i')
                     ->toggleable(isToggledHiddenByDefault: true),
-
             ])
-
             ->filters([
-
                 //
-
             ])
-
             ->recordActions([
-
                 EditAction::make(),
-
             ])
-
             ->toolbarActions([
-
                 BulkActionGroup::make([
-
                     DeleteBulkAction::make(),
-
                 ]),
-
             ]);
     }
 }

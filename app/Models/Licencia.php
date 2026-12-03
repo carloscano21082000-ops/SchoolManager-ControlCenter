@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Escuela;
 
 class Licencia extends Model
 {
     protected $fillable = [
         'escuela_id',
+        'sistema_id',
         'codigo',
         'plan',
         'limite_alumnos',
@@ -19,11 +19,13 @@ class Licencia extends Model
         'observaciones',
     ];
 
-    /**
-     * La licencia pertenece a una escuela
-     */
     public function escuela()
     {
         return $this->belongsTo(Escuela::class);
+    }
+
+    public function sistema()
+    {
+        return $this->belongsTo(Sistema::class);
     }
 }

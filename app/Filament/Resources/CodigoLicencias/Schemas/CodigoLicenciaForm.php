@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\CodigoLicencias\Schemas;
 
-use App\Models\Sistema;
+use App\Models\Plan;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -18,18 +18,29 @@ class CodigoLicenciaForm
                 Select::make('sistema_id')
                     ->label('Sistema')
                     ->relationship('sistema', 'nombre')
-                    ->required()
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->live()
+                    ->required(),
 
                 Select::make('plan')
                     ->label('Plan')
-                    ->options([
-                        'Basico' => '🏫 Básico (100 alumnos)',
-                        'Profesional' => '👥 Profesional (300 alumnos)',
-                        'Empresarial' => '🏛 Empresarial (500 alumnos)',
-                        'Ilimitado' => '♾ Ilimitado',
-                    ])
+                    ->options(function (callable $get) {
+
+                        $sistemaId = $get('sistema_id');
+
+                        if (!$sistemaId) {
+                            return [];
+                        }
+
+                        return Plan::query()
+                            ->where('sistema_id', $sistemaId)
+                            ->where('activo', true)
+                            ->orderBy('nombre')
+                            ->pluck('nombre', 'nombre')
+                            ->toArray();
+                    })
+                    ->searchable()
                     ->required(),
 
                 Select::make('duracion_meses')

@@ -13,4 +13,9 @@ class Sistema extends Model
         'descripcion',
         'activo',
     ];
+
+    public function planes()
+    {
+        return $this->hasMany(Plan::class);
+    }
 }

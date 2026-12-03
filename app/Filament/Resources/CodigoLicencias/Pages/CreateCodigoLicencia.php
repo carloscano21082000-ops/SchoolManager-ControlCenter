@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\CodigoLicencias\Pages;
 
 use App\Filament\Resources\CodigoLicencias\CodigoLicenciaResource;
+use App\Models\Plan;
+use App\Models\Sistema;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateCodigoLicencia extends CreateRecord
@@ -11,83 +13,52 @@ class CreateCodigoLicencia extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $plan = $data['plan'];
         $meses = (int) $data['duracion_meses'];
 
-        $planes = [
+        $plan = Plan::where('nombre', $data['plan'])
+            ->where('sistema_id', $data['sistema_id'])
+            ->firstOrFail();
 
-            'Basico' => [
-                'limite' => 100,
-                'prefijo' => 'BAS',
-                'precios' => [
-                    1 => 250,
-                    3 => 700,
-                    6 => 1300,
-                    12 => 2400,
-                ],
-            ],
+        $sistema = Sistema::findOrFail($data['sistema_id']);
 
-            'Profesional' => [
-                'limite' => 300,
-                'prefijo' => 'PRO',
-                'precios' => [
-                    1 => 450,
-                    3 => 1250,
-                    6 => 2300,
-                    12 => 4200,
-                ],
-            ],
+        $precio = match ($meses) {
+            1 => $plan->precio_1_mes,
+            3 => $plan->precio_3_meses,
+            6 => $plan->precio_6_meses,
+            12 => $plan->precio_12_meses,
+            default => 0,
+        };
 
-            'Empresarial' => [
-                'limite' => 500,
-                'prefijo' => 'EMP',
-                'precios' => [
-                    1 => 650,
-                    3 => 1850,
-                    6 => 3350,
-                    12 => 5900,
-                ],
-            ],
-
-            'Ilimitado' => [
-                'limite' => 999999,
-                'prefijo' => 'ILI',
-                'precios' => [
-                    1 => 1000,
-                    3 => 2800,
-                    6 => 5200,
-                    12 => 9600,
-                ],
-            ],
-
-        ];
-
-        $config = $planes[$plan];
+        $prefijoSistema = match ($sistema->id) {
+            1 => 'SM',
+            2 => 'CMC',
+            default => 'SYS',
+        };
 
         $codigoAleatorio = strtoupper(substr(md5(uniqid()), 0, 6));
 
         $data['codigo'] =
-            'SM-' .
-            $config['prefijo'] .
+            $prefijoSistema .
+            '-' .
+            strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $plan->nombre), 0, 3)) .
             '-' .
             $meses .
             'M-' .
             $codigoAleatorio;
 
-        $data['limite_alumnos'] = $config['limite'];
+        $data['limite_alumnos'] = $plan->limite;
 
         $data['dias'] = $meses * 30;
 
-        $data['precio'] = $config['precios'][$meses];
- 
+        $data['precio'] = $precio;
+
         $data['usado'] = false;
 
         return $data;
     }
 
-protected function getRedirectUrl(): string
-{
-    return $this->getResource()::getUrl('index');
-}
-
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }
