@@ -19,18 +19,24 @@ class LicenciasTable
             ->columns([
 
                 TextColumn::make('escuela.nombre')
-                    ->label('Escuela')
+                    ->label('Cliente')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('sistema.nombre')
+                    ->label('Sistema')
+                    ->badge()
+                    ->color('primary')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('plan')
+                    ->label('Plan')
                     ->badge()
-                    ->color('info')
                     ->searchable(),
 
                 TextColumn::make('limite_alumnos')
-                    ->label('Alumnos')
-                    ->numeric()
+                    ->label('Límite')
                     ->sortable(),
 
                 TextColumn::make('fecha_inicio')
@@ -50,11 +56,12 @@ class LicenciasTable
 
                 TextColumn::make('estatus')
                     ->badge()
-                    ->colors([
-                        'success' => 'activa',
-                        'danger' => 'vencida',
-                        'warning' => 'pendiente',
-                    ]),
+                    ->color(fn (string $state): string => match ($state) {
+                        'activa' => 'success',
+                        'vencida' => 'danger',
+                        'pendiente' => 'warning',
+                        default => 'gray',
+                    }),
 
                 TextColumn::make('dias_restantes')
                     ->label('Días restantes')
@@ -157,8 +164,7 @@ class LicenciasTable
                             'fecha_vencimiento',
                             '<=',
                             now()->addDays(30)
-                        )
-                        ->whereDate(
+                        )->whereDate(
                             'fecha_vencimiento',
                             '>',
                             now()->addDays(15)
@@ -172,8 +178,7 @@ class LicenciasTable
                             'fecha_vencimiento',
                             '<=',
                             now()->addDays(15)
-                        )
-                        ->whereDate(
+                        )->whereDate(
                             'fecha_vencimiento',
                             '>=',
                             now()

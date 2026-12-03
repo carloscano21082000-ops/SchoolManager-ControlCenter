@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Licencias\Schemas;
 
 use App\Models\Plan;
+use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -32,7 +33,9 @@ class LicenciaForm
                     ->required(),
 
                 TextInput::make('codigo')
-                    ->label('Código'),
+                    ->label('Código')
+                    ->readOnly()
+                    ->hiddenOn('create'),
 
                 Select::make('plan')
                     ->label('Plan')
@@ -70,6 +73,18 @@ class LicenciaForm
                         }
 
                         $set('limite_alumnos', $plan->limite);
+
+                        $duracion = (int) ($get('duracion') ?? 1);
+
+                        $precio = match ($duracion) {
+                            1 => $plan->precio_1_mes,
+                            3 => $plan->precio_3_meses,
+                            6 => $plan->precio_6_meses,
+                            12 => $plan->precio_12_meses,
+                            default => 0,
+                        };
+
+                        $set('precio', $precio);
                     }),
 
                 Select::make('duracion')
@@ -80,6 +95,7 @@ class LicenciaForm
                         6 => '6 Meses',
                         12 => '12 Meses',
                     ])
+                    ->default(1)
                     ->live()
                     ->afterStateUpdated(function ($duracion, callable $set, callable $get) {
 
@@ -107,6 +123,16 @@ class LicenciaForm
                         };
 
                         $set('precio', $precio);
+
+                        if ($get('fecha_inicio')) {
+
+                            $set(
+                                'fecha_vencimiento',
+                                Carbon::parse($get('fecha_inicio'))
+                                    ->addMonths((int) $duracion)
+                                    ->format('Y-m-d')
+                            );
+                        }
                     }),
 
                 TextInput::make('limite_alumnos')
@@ -115,7 +141,23 @@ class LicenciaForm
                     ->readOnly(),
 
                 DatePicker::make('fecha_inicio')
-                    ->required(),
+                    ->live()
+                    ->required()
+                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+
+                        if (!$state) {
+                            return;
+                        }
+
+                        $duracion = (int) ($get('duracion') ?? 1);
+
+                        $set(
+                            'fecha_vencimiento',
+                            Carbon::parse($state)
+                                ->addMonths($duracion)
+                                ->format('Y-m-d')
+                        );
+                    }),
 
                 DatePicker::make('fecha_vencimiento')
                     ->required(),
@@ -132,6 +174,7 @@ class LicenciaForm
 
                 Textarea::make('observaciones')
                     ->columnSpanFull(),
+
             ]);
     }
 }

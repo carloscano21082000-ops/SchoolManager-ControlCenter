@@ -11,29 +11,49 @@ class LicenciaInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('escuela_id')
-                    ->numeric(),
+
+                TextEntry::make('escuela.nombre')
+                    ->label('Cliente'),
+
+                TextEntry::make('sistema.nombre')
+                    ->label('Sistema'),
+
                 TextEntry::make('codigo')
+                    ->label('Código')
                     ->placeholder('-'),
-                TextEntry::make('plan'),
+
+                TextEntry::make('plan')
+                    ->label('Plan'),
+
                 TextEntry::make('limite_alumnos')
-                    ->numeric(),
+                    ->label('Límite'),
+
                 TextEntry::make('fecha_inicio')
+                    ->label('Fecha inicio')
                     ->date(),
+
                 TextEntry::make('fecha_vencimiento')
+                    ->label('Fecha vencimiento')
                     ->date(),
+
                 TextEntry::make('precio')
-                    ->numeric(),
-                TextEntry::make('estatus'),
+                    ->label('Precio')
+                    ->money('MXN'),
+
+                TextEntry::make('estatus')
+                    ->label('Estatus'),
+
                 TextEntry::make('observaciones')
                     ->placeholder('-')
                     ->columnSpanFull(),
+
                 TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                    ->label('Creado')
+                    ->dateTime(),
+
                 TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                    ->label('Actualizado')
+                    ->dateTime(),
             ]);
     }
 }
