@@ -1,68 +1,163 @@
 <x-filament-panels::page>
 
-    <div class="grid grid-cols-2 gap-4 mb-6">
+<div style="
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+margin-bottom:30px;
+">
 
-        <div class="bg-success-600 text-white p-6 rounded-xl">
-            <h2 class="text-lg font-bold">Total de Ventas</h2>
-            <p class="text-3xl font-bold">
-                ${{ number_format($this->totalVentas, 2) }}
-            </p>
+    <div style="
+    background:#16a34a;
+    color:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 3px 15px rgba(0,0,0,.15);
+    ">
+        <div>💰 Ventas Totales</div>
+
+        <div style="font-size:40px;font-weight:bold;">
+            ${{ number_format($this->totalVentas, 2) }}
         </div>
-
-        <div class="bg-primary-600 text-white p-6 rounded-xl">
-            <h2 class="text-lg font-bold">Cantidad de Ventas</h2>
-            <p class="text-3xl font-bold">
-                {{ $this->cantidadVentas }}
-            </p>
-        </div>
-
     </div>
 
-    <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div style="
+    background:#2563eb;
+    color:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 3px 15px rgba(0,0,0,.15);
+    ">
+        <div>📊 Cantidad de Ventas</div>
 
-        <table class="w-full">
+        <div style="font-size:40px;font-weight:bold;">
+            {{ $this->cantidadVentas }}
+        </div>
+    </div>
 
-            <thead class="bg-gray-100">
+    <div style="
+    background:#7c3aed;
+    color:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 3px 15px rgba(0,0,0,.15);
+    ">
+        <div>📈 Ticket Promedio</div>
+
+        <div style="font-size:40px;font-weight:bold;">
+            $
+            {{
+                $this->cantidadVentas > 0
+                ? number_format($this->totalVentas / $this->cantidadVentas, 2)
+                : '0.00'
+            }}
+        </div>
+    </div>
+
+</div>
+
+<div style="
+background:white;
+border-radius:15px;
+padding:25px;
+box-shadow:0 3px 15px rgba(0,0,0,.10);
+">
+
+    <h2 style="
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:20px;
+    ">
+        💰 Historial de Ventas
+    </h2>
+
+    <table style="
+    width:100%;
+    border-collapse:collapse;
+    ">
+
+        <thead>
+
+            <tr style="background:#f3f4f6;">
+
+                <th style="padding:12px;text-align:left;">
+                    Cliente
+                </th>
+
+                <th style="padding:12px;text-align:left;">
+                    Concepto
+                </th>
+
+                <th style="padding:12px;text-align:left;">
+                    Total
+                </th>
+
+                <th style="padding:12px;text-align:left;">
+                    Fecha
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @forelse($this->ventas as $venta)
 
                 <tr>
-                    <th class="p-3 text-left">Escuela</th>
-                    <th class="p-3 text-left">Concepto</th>
-                    <th class="p-3 text-left">Total</th>
-                    <th class="p-3 text-left">Fecha</th>
+
+                    <td style="
+                    padding:10px;
+                    border-bottom:1px solid #e5e7eb;
+                    ">
+                        {{ $venta->escuela?->nombre ?? 'Sin cliente' }}
+                    </td>
+
+                    <td style="
+                    padding:10px;
+                    border-bottom:1px solid #e5e7eb;
+                    ">
+                        {{ $venta->concepto }}
+                    </td>
+
+                    <td style="
+                    padding:10px;
+                    border-bottom:1px solid #e5e7eb;
+                    font-weight:bold;
+                    color:#16a34a;
+                    ">
+                        ${{ number_format($venta->total, 2) }}
+                    </td>
+
+                    <td style="
+                    padding:10px;
+                    border-bottom:1px solid #e5e7eb;
+                    ">
+                        {{ $venta->created_at?->format('d/m/Y') }}
+                    </td>
+
                 </tr>
 
-            </thead>
+            @empty
 
-            <tbody>
+                <tr>
 
-                @foreach ($this->ventas as $venta)
+                    <td colspan="4"
+                        style="
+                        text-align:center;
+                        padding:20px;
+                        ">
+                        No hay ventas registradas.
+                    </td>
 
-                    <tr class="border-b">
+                </tr>
 
-                        <td class="p-3">
-                            {{ $venta->escuela?->nombre }}
-                        </td>
+            @endforelse
 
-                        <td class="p-3">
-                            {{ $venta->concepto }}
-                        </td>
+        </tbody>
 
-                        <td class="p-3">
-                            ${{ number_format($venta->total, 2) }}
-                        </td>
+    </table>
 
-                        <td class="p-3">
-                            {{ $venta->created_at?->format('d/m/Y') }}
-                        </td>
-
-                    </tr>
-
-                @endforeach
-
-            </tbody>
-
-        </table>
-
-    </div>
+</div>
 
 </x-filament-panels::page>
