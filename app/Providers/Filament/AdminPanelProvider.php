@@ -26,7 +26,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
 
-            ->brandName('SchoolManager Control Center')
+           ->brandName('C&M Control Center')
 
             ->brandLogo(asset('logo.png'))
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CodigoLicencias\Schemas;
 
+use App\Models\Sistema;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -13,6 +14,13 @@ class CodigoLicenciaForm
     {
         return $schema
             ->components([
+
+                Select::make('sistema_id')
+                    ->label('Sistema')
+                    ->relationship('sistema', 'nombre')
+                    ->required()
+                    ->searchable()
+                    ->preload(),
 
                 Select::make('plan')
                     ->label('Plan')
@@ -35,16 +43,16 @@ class CodigoLicenciaForm
                     ->required(),
 
                 TextInput::make('cliente')
-                    ->label('Cliente'),
+                    ->label('Cliente')
+                    ->required(),
 
                 TextInput::make('telefono')
                     ->label('Teléfono'),
 
                 DatePicker::make('fecha_venta')
                     ->label('Fecha de venta')
-                    ->default(now()),
-
-
+                    ->default(now())
+                    ->required(),
             ]);
     }
 }

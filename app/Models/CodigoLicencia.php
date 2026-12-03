@@ -10,6 +10,7 @@ class CodigoLicencia extends Model
 
     protected $fillable = [
         'codigo',
+        'sistema_id',
         'plan',
         'dias',
         'limite_alumnos',
@@ -29,4 +30,9 @@ class CodigoLicencia extends Model
         'fecha_venta' => 'date',
         'precio' => 'decimal:2',
     ];
+
+    public function sistema()
+    {
+        return $this->belongsTo(Sistema::class);
+    }
 }

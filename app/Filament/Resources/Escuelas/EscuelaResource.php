@@ -21,11 +21,15 @@ class EscuelaResource extends Resource
     protected static ?string $model = Escuela::class;
 
     protected static string|BackedEnum|null $navigationIcon =
-        Heroicon::OutlinedAcademicCap;
+        Heroicon::OutlinedUserGroup;
 
-    protected static ?string $navigationLabel = 'Escuelas';
+    protected static ?string $navigationLabel = 'Clientes';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?string $modelLabel = 'Cliente';
+
+    protected static ?string $pluralModelLabel = 'Clientes';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'nombre';
 
