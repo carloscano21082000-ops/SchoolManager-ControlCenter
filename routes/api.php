@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\LicenciaController;
 use App\Models\CodigoLicencia;
 use Illuminate\Support\Facades\Route;
 
@@ -49,3 +50,8 @@ Route::post('/licencia/usar/{codigo}', function ($codigo) {
         'ok' => true
     ]);
 });
+
+Route::post('/validar-licencia', [
+    LicenciaController::class,
+    'validar'
+]);
