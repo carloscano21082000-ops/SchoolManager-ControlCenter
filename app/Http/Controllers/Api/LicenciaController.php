@@ -74,11 +74,15 @@ class LicenciaController extends Controller
         }
 
         return response()->json([
-            'valida' => true,
-            'cliente' => $licencia->escuela->nombre ?? '',
-            'sistema' => $licencia->sistema->nombre ?? '',
-            'plan' => $licencia->plan,
-            'vence' => $licencia->fecha_vencimiento,
-        ]);
+    'valida' => true,
+    'cliente' => $licencia->escuela->nombre ?? '',
+    'sistema' => $licencia->sistema->nombre ?? '',
+    'plan' => $licencia->plan,
+
+    // IMPORTANTE PARA SCHOOLMANAGER
+    'limite_alumnos' => $licencia->limite_alumnos ?? 0,
+
+    'vence' => $licencia->fecha_vencimiento,
+]);
     }
 }
