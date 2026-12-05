@@ -47,12 +47,6 @@ class LicenciaController extends Controller
     $licencia->id
 )->first();
 
-return response()->json([
-    'licencia_id' => $licencia->id,
-    'activacion' => $activacion,
-    'equipo_enviado' => $equipoId,
-]);
-
             if (!$activacion) {
 
                 Activacion::create([
