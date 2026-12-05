@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\LicenciaController;
 use App\Models\CodigoLicencia;
+use App\Models\Licencia;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/licencia/{codigo}', function ($codigo) {
@@ -55,3 +56,7 @@ Route::post('/validar-licencia', [
     LicenciaController::class,
     'validar'
 ]);
+
+Route::get('/debug-licencias', function () {
+    return Licencia::all();
+});
