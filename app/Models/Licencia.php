@@ -28,4 +28,9 @@ class Licencia extends Model
     {
         return $this->belongsTo(Sistema::class);
     }
+
+    public function activaciones()
+    {
+        return $this->hasMany(Activacion::class);
+    }
 }
