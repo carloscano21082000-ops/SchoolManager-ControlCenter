@@ -43,9 +43,15 @@ class LicenciaController extends Controller
         if ($equipoId) {
 
             $activacion = Activacion::where(
-                'licencia_id',
-                $licencia->id
-            )->first();
+    'licencia_id',
+    $licencia->id
+)->first();
+
+return response()->json([
+    'licencia_id' => $licencia->id,
+    'activacion' => $activacion,
+    'equipo_enviado' => $equipoId,
+]);
 
             if (!$activacion) {
 
