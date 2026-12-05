@@ -153,5 +153,42 @@ class DatabaseSeeder extends Seeder
             'precio_12_meses' => 16560,
             'activo' => true,
         ]);
+
+        // Escuela Demo
+
+        $escuelaDemo = \App\Models\Escuela::updateOrCreate(
+            [
+                'nombre' => 'Escuela Demo',
+            ],
+            [
+                'director' => 'Administrador',
+                'telefono' => '9930000000',
+                'correo' => 'demo@escuela.com',
+                'ciudad' => 'Comalcalco',
+                'estado' => 'Tabasco',
+                'direccion' => 'Escuela de demostración',
+                'estatus' => 'activa',
+            ]
+        );
+
+        // Licencia Demo
+
+        \App\Models\Licencia::updateOrCreate(
+            [
+                'codigo' => 'DEMO-SM-2027',
+            ],
+            [
+                'escuela_id' => $escuelaDemo->id,
+                'sistema_id' => $school->id,
+                'plan' => 'Empresarial',
+                'limite_alumnos' => 500,
+                'fecha_inicio' => now(),
+                'fecha_vencimiento' => now()->addYear(),
+                'precio' => 5900,
+                'estatus' => 'activa',
+                'observaciones' => 'Licencia demo automática',
+            ]
+        );
+
     }
 }

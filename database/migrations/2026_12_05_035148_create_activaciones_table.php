@@ -6,20 +6,31 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('activaciones', function (Blueprint $table) {
+
             $table->id();
+
+            $table->foreignId('licencia_id')
+                ->constrained('licencias')
+                ->cascadeOnDelete();
+
+            $table->string('equipo_id');
+
+            $table->string('hostname')
+                ->nullable();
+
+            $table->string('ip')
+                ->nullable();
+
+            $table->timestamp('ultima_conexion')
+                ->nullable();
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('activaciones');
