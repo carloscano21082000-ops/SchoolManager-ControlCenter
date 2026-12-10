@@ -23,12 +23,44 @@ class LicenciaController extends Controller
             ]);
         }
 
-        if ($licencia->estatus !== 'activa') {
-            return response()->json([
-                'valida' => false,
-                'mensaje' => 'Licencia inactiva'
-            ]);
-        }
+        /*
+|--------------------------------------------------------------------------
+| Primera activación
+|--------------------------------------------------------------------------
+|
+| Si la licencia está disponible se activa automáticamente
+| al instalar el sistema por primera vez.
+|
+*/
+
+if ($licencia->estatus === Licencia::DISPONIBLE) {
+
+    $licencia->estatus = Licencia::ACTIVA;
+
+    $licencia->fecha_inicio = now();
+
+    $licencia->fecha_vencimiento =
+        now()->addMonths(
+            $licencia->duracion_meses ?? 12
+        );
+
+    $licencia->save();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Validar estado
+|--------------------------------------------------------------------------
+*/
+
+if (
+    $licencia->estatus !== Licencia::ACTIVA
+) {
+    return response()->json([
+        'valida' => false,
+        'mensaje' => 'Licencia inactiva'
+    ]);
+}
 
         if (now()->greaterThan($licencia->fecha_vencimiento)) {
             return response()->json([
