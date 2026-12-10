@@ -46,14 +46,15 @@ Action::make('importarRespaldo')
 
   ->action(function (array $data) {
 
-    $archivo = $data['archivo'];
+    $ruta = storage_path('app/private/' . $data['archivo']);
 
     Notification::make()
-        ->title(storage_path('app/private/' . $archivo))
+        ->title(file_exists($ruta) ? 'EXISTE' : 'NO EXISTE')
         ->success()
         ->send();
 
 }),
+
 
 
 /*
