@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licencias\Tables;
 
+use Carbon\Carbon;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,10 +17,19 @@ class LicenciasTable
     public static function configure(Table $table): Table
     {
         return $table
+
+            ->defaultSort('id', 'desc')
+
             ->columns([
+
+                TextColumn::make('codigo')
+                    ->label('Código')
+                    ->searchable()
+                    ->copyable(),
 
                 TextColumn::make('escuela.nombre')
                     ->label('Cliente')
+                    ->placeholder('Sin asignar')
                     ->searchable()
                     ->sortable(),
 
@@ -35,18 +45,19 @@ class LicenciasTable
                     ->badge()
                     ->searchable(),
 
+                TextColumn::make('duracion_meses')
+                    ->label('Duración')
+                    ->suffix(' mes(es)')
+                    ->sortable(),
+
                 TextColumn::make('limite_alumnos')
-                    ->label('Límite')
+                    ->label('Alumnos')
+                    ->placeholder('-')
                     ->sortable(),
 
-                TextColumn::make('fecha_inicio')
-                    ->label('Inicio')
-                    ->date('d/m/Y')
-                    ->sortable(),
-
-                TextColumn::make('fecha_vencimiento')
-                    ->label('Vencimiento')
-                    ->date('d/m/Y')
+                TextColumn::make('cantidad_dispositivos')
+                    ->label('Dispositivos')
+                    ->placeholder('-')
                     ->sortable(),
 
                 TextColumn::make('precio')
@@ -54,23 +65,62 @@ class LicenciasTable
                     ->money('MXN')
                     ->sortable(),
 
+                TextColumn::make('fecha_venta')
+                    ->label('Venta')
+                    ->date('d/m/Y')
+                    ->placeholder('-')
+                    ->sortable(),
+
+                TextColumn::make('fecha_inicio')
+                    ->label('Activación')
+                    ->date('d/m/Y')
+                    ->placeholder('-')
+                    ->sortable(),
+
+                TextColumn::make('fecha_vencimiento')
+                    ->label('Vencimiento')
+                    ->date('d/m/Y')
+                    ->placeholder('-')
+                    ->sortable(),
+
                 TextColumn::make('estatus')
+                    ->label('Estado')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'activa' => 'success',
-                        'vencida' => 'danger',
-                        'pendiente' => 'warning',
-                        default => 'gray',
-                    }),
+                    ->sortable()
+                    ->color(
+                        fn (string $state): string => match ($state) {
+
+                            'disponible' => 'success',
+
+                            'vendida' => 'warning',
+
+                            'activa' => 'info',
+
+                            'vencida' => 'danger',
+
+                            'cancelada' => 'gray',
+
+                            default => 'gray',
+                        }
+                    ),
 
                 TextColumn::make('dias_restantes')
                     ->label('Días restantes')
+
                     ->state(function ($record) {
 
-                        $dias = now()->startOfDay()->diffInDays(
-                            \Carbon\Carbon::parse($record->fecha_vencimiento)->startOfDay(),
-                            false
-                        );
+                        if (!$record->fecha_vencimiento) {
+                            return 'No activada';
+                        }
+
+                        $dias = now()
+                            ->startOfDay()
+                            ->diffInDays(
+                                Carbon::parse(
+                                    $record->fecha_vencimiento
+                                )->startOfDay(),
+                                false
+                            );
 
                         if ($dias < 0) {
                             return abs($dias) . ' días vencida';
@@ -78,13 +128,23 @@ class LicenciasTable
 
                         return $dias . ' días';
                     })
+
                     ->badge()
+
                     ->color(function ($record) {
 
-                        $dias = now()->startOfDay()->diffInDays(
-                            \Carbon\Carbon::parse($record->fecha_vencimiento)->startOfDay(),
-                            false
-                        );
+                        if (!$record->fecha_vencimiento) {
+                            return 'gray';
+                        }
+
+                        $dias = now()
+                            ->startOfDay()
+                            ->diffInDays(
+                                Carbon::parse(
+                                    $record->fecha_vencimiento
+                                )->startOfDay(),
+                                false
+                            );
 
                         if ($dias < 0) {
                             return 'danger';
@@ -98,14 +158,25 @@ class LicenciasTable
                     }),
 
                 TextColumn::make('estado_renovacion')
+
                     ->label('Renovación')
+
                     ->badge()
+
                     ->state(function ($record) {
 
-                        $dias = now()->startOfDay()->diffInDays(
-                            \Carbon\Carbon::parse($record->fecha_vencimiento)->startOfDay(),
-                            false
-                        );
+                        if (!$record->fecha_vencimiento) {
+                            return '⚪ Disponible';
+                        }
+
+                        $dias = now()
+                            ->startOfDay()
+                            ->diffInDays(
+                                Carbon::parse(
+                                    $record->fecha_vencimiento
+                                )->startOfDay(),
+                                false
+                            );
 
                         if ($dias < 0) {
                             return '🔴 Vencida';
@@ -121,12 +192,21 @@ class LicenciasTable
 
                         return '🟢 Vigente';
                     })
+
                     ->color(function ($record) {
 
-                        $dias = now()->startOfDay()->diffInDays(
-                            \Carbon\Carbon::parse($record->fecha_vencimiento)->startOfDay(),
-                            false
-                        );
+                        if (!$record->fecha_vencimiento) {
+                            return 'gray';
+                        }
+
+                        $dias = now()
+                            ->startOfDay()
+                            ->diffInDays(
+                                Carbon::parse(
+                                    $record->fecha_vencimiento
+                                )->startOfDay(),
+                                false
+                            );
 
                         if ($dias < 0) {
                             return 'danger';
@@ -147,52 +227,54 @@ class LicenciasTable
 
             ->filters([
 
-                Filter::make('vigentes')
-                    ->label('🟢 Vigentes')
-                    ->query(fn (Builder $query) =>
-                        $query->whereDate(
-                            'fecha_vencimiento',
-                            '>',
-                            now()->addDays(30)
-                        )
+                Filter::make('disponibles')
+                    ->label('🟢 Disponibles')
+                    ->query(
+                        fn (Builder $query) =>
+                            $query->where(
+                                'estatus',
+                                'disponible'
+                            )
                     ),
 
-                Filter::make('proximas')
-                    ->label('🟡 Próximas')
-                    ->query(fn (Builder $query) =>
-                        $query->whereDate(
-                            'fecha_vencimiento',
-                            '<=',
-                            now()->addDays(30)
-                        )->whereDate(
-                            'fecha_vencimiento',
-                            '>',
-                            now()->addDays(15)
-                        )
+                Filter::make('vendidas')
+                    ->label('🟡 Vendidas')
+                    ->query(
+                        fn (Builder $query) =>
+                            $query->where(
+                                'estatus',
+                                'vendida'
+                            )
                     ),
 
-                Filter::make('urgentes')
-                    ->label('🚨 Urgentes')
-                    ->query(fn (Builder $query) =>
-                        $query->whereDate(
-                            'fecha_vencimiento',
-                            '<=',
-                            now()->addDays(15)
-                        )->whereDate(
-                            'fecha_vencimiento',
-                            '>=',
-                            now()
-                        )
+                Filter::make('activas')
+                    ->label('🔵 Activas')
+                    ->query(
+                        fn (Builder $query) =>
+                            $query->where(
+                                'estatus',
+                                'activa'
+                            )
                     ),
 
-                Filter::make('vencidas')
+                Filter::make('vencidas_estado')
                     ->label('🔴 Vencidas')
-                    ->query(fn (Builder $query) =>
-                        $query->whereDate(
-                            'fecha_vencimiento',
-                            '<',
-                            now()
-                        )
+                    ->query(
+                        fn (Builder $query) =>
+                            $query->where(
+                                'estatus',
+                                'vencida'
+                            )
+                    ),
+
+                Filter::make('canceladas')
+                    ->label('⚫ Canceladas')
+                    ->query(
+                        fn (Builder $query) =>
+                            $query->where(
+                                'estatus',
+                                'cancelada'
+                            )
                     ),
 
             ])
