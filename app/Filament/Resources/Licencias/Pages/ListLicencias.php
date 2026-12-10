@@ -46,16 +46,10 @@ Action::make('importarRespaldo')
 
     ->action(function (array $data) {
 
-        Notification::make()
+    dd($data);
 
-            ->title(
-                'Modal funcionando. Conecta el importador real en el siguiente paso.'
-            )
+}),
 
-            ->success()
-
-            ->send();
-    }),
 
 /*
 |--------------------------------------------------------------------------
