@@ -22,7 +22,7 @@ Action::make('respaldos')
     ->label('💾 Respaldos')
     ->icon('heroicon-o-cloud-arrow-down')
     ->color('info')
-    ->url('/backup')
+    ->url(url('/backup'))
     ->openUrlInNewTab(),
 
 /*

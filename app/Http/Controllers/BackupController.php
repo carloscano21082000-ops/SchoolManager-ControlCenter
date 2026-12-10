@@ -20,7 +20,6 @@ class BackupController extends Controller
     | Exportar respaldo
     |--------------------------------------------------------------------------
     */
-
     public function exportar()
     {
         $backup = [
@@ -42,7 +41,6 @@ class BackupController extends Controller
             'codigos_licencia' => CodigoLicencia::all(),
 
             'usuarios' => User::all(),
-
         ];
 
         $json = json_encode(
@@ -68,7 +66,6 @@ class BackupController extends Controller
     | Importar respaldo
     |--------------------------------------------------------------------------
     */
-
     public function importar(Request $request)
     {
         $request->validate([
@@ -83,10 +80,11 @@ class BackupController extends Controller
 
         if (!$datos) {
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Archivo JSON inválido.',
-            ], 422);
+            return redirect('/backup')
+                ->with(
+                    'error',
+                    'Archivo JSON inválido.'
+                );
         }
 
         DB::beginTransaction();
@@ -177,19 +175,21 @@ class BackupController extends Controller
 
             DB::commit();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Respaldo restaurado correctamente.',
-            ]);
+            return redirect('/backup')
+                ->with(
+                    'success',
+                    '✅ Respaldo restaurado correctamente.'
+                );
 
         } catch (\Exception $e) {
 
             DB::rollBack();
 
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return redirect('/backup')
+                ->with(
+                    'error',
+                    $e->getMessage()
+                );
         }
     }
 }
