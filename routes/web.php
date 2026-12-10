@@ -18,6 +18,12 @@ Route::post(
     [BackupController::class, 'importar']
 );
 
+Route::view(
+    '/backup',
+    'backup.index'
+);
+
+
 Route::get('/ver-licencia/{codigo}', function ($codigo) {
 
     $licencia = CodigoLicencia::where(
