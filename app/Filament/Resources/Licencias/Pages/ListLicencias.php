@@ -18,6 +18,13 @@ class ListLicencias extends ListRecords
     {
         return [
 
+Action::make('respaldos')
+    ->label('💾 Respaldos')
+    ->icon('heroicon-o-cloud-arrow-down')
+    ->color('info')
+    ->url('/backup')
+    ->openUrlInNewTab(),
+
 /*
 |--------------------------------------------------------------------------
 | IMPORTADOR / RECONSTRUCTOR DE INVENTARIO
