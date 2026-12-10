@@ -38,13 +38,10 @@ Action::make('importarRespaldo')
 
         FileUpload::make('archivo')
 
-            ->label('Archivo de respaldo')
+    ->label('Archivo de respaldo')
 
-            ->acceptedFileTypes([
-                'application/json',
-            ])
+    ->required(),
 
-            ->required(),
     ])
 
     ->action(function (array $data) {
