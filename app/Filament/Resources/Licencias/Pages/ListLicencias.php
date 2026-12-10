@@ -3,7 +3,11 @@
 namespace App\Filament\Resources\Licencias\Pages;
 
 use App\Filament\Resources\Licencias\LicenciaResource;
+use App\Models\Licencia;
+use App\Models\Sistema;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 
 class ListLicencias extends ListRecords
@@ -13,6 +17,207 @@ class ListLicencias extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+
+            Action::make('importarInventario')
+                ->label('📦 Importar Inventario Inicial')
+                ->color('success')
+                ->requiresConfirmation()
+
+                ->action(function () {
+
+                    if (Licencia::count() > 1) {
+
+                        Notification::make()
+                            ->title('El inventario ya fue importado.')
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    $school = Sistema::where(
+                        'codigo',
+                        'SCHOOLMANAGER'
+                    )->first();
+
+                    $comercial = Sistema::where(
+                        'codigo',
+                        'CMCOMERCIAL'
+                    )->first();
+
+                    if (!$school || !$comercial) {
+
+                        Notification::make()
+                            ->title('No existen los sistemas.')
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    $crear = function (
+                        $cantidad,
+                        $sistemaId,
+                        $prefijo,
+                        $plan,
+                        $meses,
+                        $alumnos,
+                        $dispositivos,
+                        $precio
+                    ) {
+
+                        for ($i = 1; $i <= $cantidad; $i++) {
+
+                            Licencia::create([
+
+                                'escuela_id' => null,
+
+                                'sistema_id' => $sistemaId,
+
+                                'codigo' =>
+                                    $prefijo .
+                                    '-' .
+                                    str_pad($meses, 2, '0', STR_PAD_LEFT) .
+                                    'M-' .
+                                    strtoupper(
+                                        substr(
+                                            md5(
+                                                uniqid('', true)
+                                            ),
+                                            0,
+                                            10
+                                        )
+                                    ),
+
+                                'plan' => $plan,
+
+                                'duracion_meses' => $meses,
+
+                                'limite_alumnos' => $alumnos,
+
+                                'cantidad_dispositivos' => $dispositivos,
+
+                                'fecha_inicio' => null,
+
+                                'fecha_vencimiento' => null,
+
+                                'fecha_venta' => null,
+
+                                'precio' => $precio,
+
+                                'estatus' => Licencia::DISPONIBLE,
+
+                                'observaciones' => 'Inventario inicial',
+                            ]);
+                        }
+                    };
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | SCHOOLMANAGER
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $crear(
+                        10,
+                        $school->id,
+                        'SM',
+                        'Empresarial',
+                        12,
+                        500,
+                        null,
+                        5900
+                    );
+
+                    $crear(
+                        15,
+                        $school->id,
+                        'SM',
+                        'Profesional',
+                        6,
+                        300,
+                        null,
+                        2300
+                    );
+
+                    $crear(
+                        20,
+                        $school->id,
+                        'SM',
+                        'Básico',
+                        3,
+                        100,
+                        null,
+                        700
+                    );
+
+                    $crear(
+                        55,
+                        $school->id,
+                        'SM',
+                        'Básico',
+                        1,
+                        100,
+                        null,
+                        250
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | C&M COMERCIAL
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $crear(
+                        10,
+                        $comercial->id,
+                        'CMC',
+                        '1 Laptop',
+                        12,
+                        null,
+                        1,
+                        2760
+                    );
+
+                    $crear(
+                        15,
+                        $comercial->id,
+                        'CMC',
+                        '2 Laptops',
+                        6,
+                        null,
+                        2,
+                        2430
+                    );
+
+                    $crear(
+                        20,
+                        $comercial->id,
+                        'CMC',
+                        '3 Laptops',
+                        3,
+                        null,
+                        3,
+                        1794
+                    );
+
+                    $crear(
+                        55,
+                        $comercial->id,
+                        'CMC',
+                        '1 Laptop',
+                        1,
+                        null,
+                        1,
+                        250
+                    );
+
+                    Notification::make()
+                        ->title('Inventario importado correctamente')
+                        ->success()
+                        ->send();
+                }),
+
             CreateAction::make(),
         ];
     }
