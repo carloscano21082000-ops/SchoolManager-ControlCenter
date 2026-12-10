@@ -18,8 +18,41 @@ class ListLicencias extends ListRecords
     {
         return [
 
-            Action::make('importarInventario')
-                ->label('📦 Importar Inventario Inicial')
+/*
+|--------------------------------------------------------------------------
+| IMPORTADOR / RECONSTRUCTOR DE INVENTARIO
+|--------------------------------------------------------------------------
+|
+| Esta acción fue creada para cargar el inventario inicial de licencias
+| en producción (Render) cuando el sistema sólo contiene la licencia
+| DEMO-SM-2027.
+|
+| IMPORTANTE:
+|
+| - NO ejecutar si ya existen licencias reales.
+| - Se utiliza únicamente para reconstruir inventario después de una
+|   instalación limpia o una pérdida de base de datos.
+| - Actualmente genera:
+|
+|      100 licencias SchoolManager
+|      100 licencias C&M Comercial
+|
+| - Debe ejecutarse UNA sola vez.
+|
+| Protección actual:
+| Si existe más de una licencia en la tabla, el proceso se cancela
+| automáticamente para evitar duplicados.
+|
+| Historial:
+|
+| Creado el 09/12/2026 para importar el inventario inicial
+| de 200 licencias en Render (plan gratuito sin acceso Shell).
+|
+| Mantener como herramienta de recuperación.
+|
+*/
+Action::make('reconstruirInventario')
+->label('🔧 Reconstruir Inventario Inicial')
                 ->color('success')
                 ->requiresConfirmation()
 
