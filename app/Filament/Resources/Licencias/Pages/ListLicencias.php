@@ -103,6 +103,7 @@ foreach ($datos['licencias'] ?? [] as $item) {
     ]);
 }
 
+/*
 foreach ($datos['activaciones'] ?? [] as $item) {
 
     Activacion::create([
@@ -119,6 +120,7 @@ foreach ($datos['ventas'] ?? [] as $item) {
 
     Venta::create($item);
 }
+*/
 
 DB::commit();
 
