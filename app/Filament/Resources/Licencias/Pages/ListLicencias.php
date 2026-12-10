@@ -9,6 +9,8 @@ use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Forms\Components\FileUpload;
+use Illuminate\Support\Facades\Storage;
 
 class ListLicencias extends ListRecords
 {
@@ -25,10 +27,38 @@ Action::make('exportarRespaldo')
     ->url(url('/backup/exportar')),
 
 Action::make('importarRespaldo')
+
     ->label('📥 Importar')
+
     ->icon('heroicon-o-arrow-up-tray')
+
     ->color('warning')
-    ->url(url('/backup')),
+
+    ->form([
+
+        FileUpload::make('archivo')
+
+            ->label('Archivo de respaldo')
+
+            ->acceptedFileTypes([
+                'application/json',
+            ])
+
+            ->required(),
+    ])
+
+    ->action(function (array $data) {
+
+        Notification::make()
+
+            ->title(
+                'Modal funcionando. Conecta el importador real en el siguiente paso.'
+            )
+
+            ->success()
+
+            ->send();
+    }),
 
 /*
 |--------------------------------------------------------------------------
