@@ -11,6 +11,9 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Activacion;
+use App\Models\Venta;
+use Illuminate\Support\Facades\DB;
 
 class ListLicencias extends ListRecords
 {
