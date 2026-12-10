@@ -33,7 +33,7 @@ class LicenciaController extends Controller
 |
 */
 
-if ($licencia->estatus === Licencia::VENDIDA) {
+if ($licencia->estatus === Licencia::DISPONIBLE) {
 
     $licencia->estatus = Licencia::ACTIVA;
 
@@ -54,9 +54,9 @@ if ($licencia->estatus === Licencia::VENDIDA) {
 */
 
 if (
-    $licencia->estatus !== Licencia::ACTIVA &&
-    $licencia->estatus !== Licencia::VENDIDA
-) {
+    $licencia->estatus !== Licencia::ACTIVA
+)
+ {
     return response()->json([
         'valida' => false,
         'mensaje' => 'Licencia inactiva'
