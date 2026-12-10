@@ -46,12 +46,49 @@ Action::make('importarRespaldo')
 
   ->action(function (array $data) {
 
-    $ruta = storage_path('app/private/' . $data['archivo']);
+    try {
 
-    Notification::make()
-        ->title(file_exists($ruta) ? 'EXISTE' : 'NO EXISTE')
-        ->success()
-        ->send();
+        $ruta = storage_path('app/private/' . $data['archivo']);
+
+        if (! file_exists($ruta)) {
+
+            Notification::make()
+                ->title('No se encontró el archivo.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $contenido = file_get_contents($ruta);
+
+        $datos = json_decode($contenido, true);
+
+        if (! $datos) {
+
+            Notification::make()
+                ->title('JSON inválido.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title(
+                'JSON leído correctamente. Licencias encontradas: ' .
+                count($datos['licencias'] ?? [])
+            )
+            ->success()
+            ->send();
+
+    } catch (\Throwable $e) {
+
+        Notification::make()
+            ->title($e->getMessage())
+            ->danger()
+            ->send();
+    }
 
 }),
 
