@@ -13,6 +13,11 @@ Route::get(
     [BackupController::class, 'exportar']
 );
 
+Route::post(
+    '/backup/importar',
+    [BackupController::class, 'importar']
+);
+
 Route::get('/ver-licencia/{codigo}', function ($codigo) {
 
     $licencia = CodigoLicencia::where(
