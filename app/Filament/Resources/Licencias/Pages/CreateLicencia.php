@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Licencias\Pages;
 
 use App\Filament\Resources\Licencias\LicenciaResource;
+use App\Models\Licencia;
 use App\Models\Plan;
 use App\Models\Sistema;
 use Filament\Resources\Pages\CreateRecord;
@@ -13,41 +14,58 @@ class CreateLicencia extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $duracion = (int) ($data['duracion'] ?? 1);
+        $duracion = (int) ($data['duracion_meses'] ?? 1);
 
         $plan = Plan::where('nombre', $data['plan'])
             ->where('sistema_id', $data['sistema_id'])
-            ->firstOrFail();
+            ->first();
 
-        $sistema = Sistema::findOrFail($data['sistema_id']);
+        if ($plan) {
 
-        $precio = match ($duracion) {
-            1 => $plan->precio_1_mes,
-            3 => $plan->precio_3_meses,
-            6 => $plan->precio_6_meses,
-            12 => $plan->precio_12_meses,
-            default => 0,
-        };
+            $data['precio'] = match ($duracion) {
+                1 => $plan->precio_1_mes,
+                3 => $plan->precio_3_meses,
+                6 => $plan->precio_6_meses,
+                12 => $plan->precio_12_meses,
+                default => 0,
+            };
 
-        $prefijoSistema = match ($sistema->id) {
-            1 => 'SM',
-            2 => 'CMC',
+            if ($plan->tipo === 'alumnos') {
+
+                $data['limite_alumnos'] = $plan->limite;
+
+                $data['cantidad_dispositivos'] = null;
+
+            } else {
+
+                $data['cantidad_dispositivos'] = $plan->limite;
+
+                $data['limite_alumnos'] = null;
+            }
+        }
+
+        $sistema = Sistema::find($data['sistema_id']);
+
+        $prefijo = match ($sistema?->codigo) {
+            'SCHOOLMANAGER' => 'SM',
+            'CMCOMERCIAL' => 'CMC',
             default => 'SYS',
         };
 
-        $codigoAleatorio = strtoupper(substr(md5(uniqid()), 0, 6));
-
         $data['codigo'] =
-            $prefijoSistema .
+            $prefijo .
             '-' .
-            strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $plan->nombre), 0, 3)) .
-            '-' .
-            $duracion .
+            str_pad($duracion, 2, '0', STR_PAD_LEFT) .
             'M-' .
-            $codigoAleatorio;
+            strtoupper(substr(md5(uniqid('', true)), 0, 10));
 
-        $data['limite_alumnos'] = $plan->limite;
-        $data['precio'] = $precio;
+        $data['estatus'] = Licencia::DISPONIBLE;
+
+        $data['fecha_venta'] = null;
+
+        $data['fecha_inicio'] = null;
+
+        $data['fecha_vencimiento'] = null;
 
         return $data;
     }
