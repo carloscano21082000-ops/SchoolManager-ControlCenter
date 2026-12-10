@@ -11,6 +11,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Licencia;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 
 class LicenciasTable
 {
@@ -280,9 +283,40 @@ class LicenciasTable
             ])
 
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-            ])
+
+    Action::make('vender')
+
+        ->label('🟡 Vender')
+
+        ->icon('heroicon-o-currency-dollar')
+
+        ->color('warning')
+
+        ->visible(fn ($record) =>
+            $record->estatus === Licencia::DISPONIBLE
+        )
+
+        ->requiresConfirmation()
+
+        ->action(function ($record) {
+
+            $record->estatus = Licencia::VENDIDA;
+
+            $record->fecha_venta = now();
+
+            $record->save();
+
+            Notification::make()
+                ->title('Licencia marcada como vendida')
+                ->success()
+                ->send();
+        }),
+
+    ViewAction::make(),
+
+    EditAction::make(),
+
+])
 
             ->toolbarActions([
                 BulkActionGroup::make([
