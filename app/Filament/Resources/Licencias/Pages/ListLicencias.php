@@ -44,11 +44,13 @@ Action::make('importarRespaldo')
 
     ])
 
-  ->action(function () {
+  ->action(function (array $data) {
+
+    $archivo = $data['archivo'];
 
     Notification::make()
-        ->title('Importador en desarrollo')
-        ->warning()
+        ->title(storage_path('app/private/' . $archivo))
+        ->success()
         ->send();
 
 }),
