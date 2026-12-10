@@ -77,13 +77,57 @@ Action::make('importarRespaldo')
             return;
         }
 
-        Notification::make()
-            ->title(
-                'JSON leído correctamente. Licencias encontradas: ' .
-                count($datos['licencias'] ?? [])
-            )
-            ->success()
-            ->send();
+        DB::beginTransaction();
+
+Activacion::query()->delete();
+Venta::query()->delete();
+Licencia::query()->delete();
+
+foreach ($datos['licencias'] ?? [] as $item) {
+
+    Licencia::create([
+
+        'escuela_id' => $item['escuela_id'] ?? null,
+        'sistema_id' => $item['sistema_id'] ?? null,
+        'codigo' => $item['codigo'] ?? null,
+        'plan' => $item['plan'] ?? null,
+        'duracion_meses' => $item['duracion_meses'] ?? null,
+        'limite_alumnos' => $item['limite_alumnos'] ?? null,
+        'cantidad_dispositivos' => $item['cantidad_dispositivos'] ?? null,
+        'fecha_inicio' => $item['fecha_inicio'] ?? null,
+        'fecha_vencimiento' => $item['fecha_vencimiento'] ?? null,
+        'precio' => $item['precio'] ?? 0,
+        'estatus' => $item['estatus'] ?? 'disponible',
+        'fecha_venta' => $item['fecha_venta'] ?? null,
+        'observaciones' => $item['observaciones'] ?? null,
+    ]);
+}
+
+foreach ($datos['activaciones'] ?? [] as $item) {
+
+    Activacion::create([
+
+        'licencia_id' => $item['licencia_id'] ?? null,
+        'equipo_id' => $item['equipo_id'] ?? null,
+        'hostname' => $item['hostname'] ?? null,
+        'ip' => $item['ip'] ?? null,
+        'ultima_conexion' => $item['ultima_conexion'] ?? now(),
+    ]);
+}
+
+foreach ($datos['ventas'] ?? [] as $item) {
+
+    Venta::create($item);
+}
+
+DB::commit();
+
+Notification::make()
+    ->title(
+        '✅ Respaldo restaurado correctamente'
+    )
+    ->success()
+    ->send();
 
     } catch (\Throwable $e) {
 
