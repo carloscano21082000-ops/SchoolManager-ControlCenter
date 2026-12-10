@@ -129,7 +129,7 @@ Notification::make()
     ->success()
     ->send();
 
-   } catch (\Throwable $e) {
+    } catch (\Throwable $e) {
 
     DB::rollBack();
 
@@ -138,6 +138,8 @@ Notification::make()
         ->danger()
         ->send();
 }
+
+}),
 
 /*
 |--------------------------------------------------------------------------
