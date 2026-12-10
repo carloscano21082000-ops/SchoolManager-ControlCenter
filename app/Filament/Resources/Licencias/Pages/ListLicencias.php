@@ -18,12 +18,17 @@ class ListLicencias extends ListRecords
     {
         return [
 
-Action::make('respaldos')
-    ->label('💾 Respaldos')
-    ->icon('heroicon-o-cloud-arrow-down')
+Action::make('exportarRespaldo')
+    ->label('💾 Exportar')
+    ->icon('heroicon-o-arrow-down-tray')
     ->color('info')
-    ->url(url('/backup'))
-    ->openUrlInNewTab(),
+    ->url(url('/backup/exportar')),
+
+Action::make('importarRespaldo')
+    ->label('📥 Importar')
+    ->icon('heroicon-o-arrow-up-tray')
+    ->color('warning')
+    ->url(url('/backup')),
 
 /*
 |--------------------------------------------------------------------------
