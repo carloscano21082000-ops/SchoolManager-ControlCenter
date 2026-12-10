@@ -129,17 +129,15 @@ Notification::make()
     ->success()
     ->send();
 
-    } catch (\Throwable $e) {
+   } catch (\Throwable $e) {
 
-        Notification::make()
-            ->title($e->getMessage())
-            ->danger()
-            ->send();
-    }
+    DB::rollBack();
 
-}),
-
-
+    Notification::make()
+        ->title($e->getMessage())
+        ->danger()
+        ->send();
+}
 
 /*
 |--------------------------------------------------------------------------
