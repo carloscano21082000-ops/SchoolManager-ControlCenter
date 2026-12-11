@@ -83,10 +83,19 @@ Activacion::query()->delete();
 Venta::query()->delete();
 Licencia::query()->delete();
 
+$mapaLicencias = [];
+
+/*
+|--------------------------------------------------------------------------
+| Restaurar licencias
+|--------------------------------------------------------------------------
+*/
+
 foreach ($datos['licencias'] ?? [] as $item) {
 
-    Licencia::create([
+    $idViejo = $item['id'] ?? null;
 
+    $licenciaNueva = Licencia::create([
         'escuela_id' => $item['escuela_id'] ?? null,
         'sistema_id' => $item['sistema_id'] ?? null,
         'codigo' => $item['codigo'] ?? null,
@@ -97,22 +106,51 @@ foreach ($datos['licencias'] ?? [] as $item) {
         'fecha_inicio' => $item['fecha_inicio'] ?? null,
         'fecha_vencimiento' => $item['fecha_vencimiento'] ?? null,
         'precio' => $item['precio'] ?? 0,
-        'estatus' => $item['estatus'] ?? 'disponible',
+        'estatus' => $item['estatus'] ?? Licencia::DISPONIBLE,
         'fecha_venta' => $item['fecha_venta'] ?? null,
         'observaciones' => $item['observaciones'] ?? null,
     ]);
+
+    if ($idViejo) {
+
+        $mapaLicencias[$idViejo] =
+            $licenciaNueva->id;
+    }
 }
 
 /*
+|--------------------------------------------------------------------------
+| Restaurar activaciones
+|--------------------------------------------------------------------------
+*/
+
 foreach ($datos['activaciones'] ?? [] as $item) {
 
-    Activacion::create([
+    $idLicenciaViejo =
+        $item['licencia_id'] ?? null;
 
-        'licencia_id' => $item['licencia_id'] ?? null,
-        'equipo_id' => $item['equipo_id'] ?? null,
-        'hostname' => $item['hostname'] ?? null,
-        'ip' => $item['ip'] ?? null,
-        'ultima_conexion' => $item['ultima_conexion'] ?? now(),
+    if (
+        !$idLicenciaViejo ||
+        !isset($mapaLicencias[$idLicenciaViejo])
+    ) {
+        continue;
+    }
+
+    Activacion::create([
+        'licencia_id' =>
+            $mapaLicencias[$idLicenciaViejo],
+
+        'equipo_id' =>
+            $item['equipo_id'] ?? null,
+
+        'hostname' =>
+            $item['hostname'] ?? null,
+
+        'ip' =>
+            $item['ip'] ?? null,
+
+        'ultima_conexion' =>
+            $item['ultima_conexion'] ?? now(),
     ]);
 }
 
@@ -120,7 +158,6 @@ foreach ($datos['ventas'] ?? [] as $item) {
 
     Venta::create($item);
 }
-*/
 
 DB::commit();
 
