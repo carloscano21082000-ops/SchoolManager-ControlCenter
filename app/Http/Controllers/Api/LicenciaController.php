@@ -24,46 +24,45 @@ class LicenciaController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Primera activación
-|--------------------------------------------------------------------------
-|
-| Si la licencia está disponible se activa automáticamente
-| al instalar el sistema por primera vez.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Primera activación
+        |--------------------------------------------------------------------------
+        */
 
-if ($licencia->estatus === Licencia::DISPONIBLE) {
+        if ($licencia->estatus === Licencia::DISPONIBLE) {
 
-    $licencia->estatus = Licencia::ACTIVA;
+            $licencia->estatus = Licencia::ACTIVA;
 
-    $licencia->fecha_inicio = now();
+            $licencia->fecha_inicio = now();
 
-    $licencia->fecha_vencimiento =
-        now()->addMonths(
-            $licencia->duracion_meses ?? 12
-        );
+            $licencia->fecha_vencimiento =
+                now()->addMonths(
+                    $licencia->duracion_meses ?? 12
+                );
 
-    $licencia->save();
-}
+            $licencia->save();
+        }
 
-/*
-|--------------------------------------------------------------------------
-| Validar estado
-|--------------------------------------------------------------------------
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | Validar estado
+        |--------------------------------------------------------------------------
+        */
 
-if (
-    $licencia->estatus !== Licencia::ACTIVA
-)
- {
-    return response()->json([
-        'valida' => false,
-        'mensaje' => 'Licencia inactiva'
-    ]);
-}
+        if (
+            $licencia->estatus !== Licencia::ACTIVA
+        ) {
+            return response()->json([
+                'valida' => false,
+                'mensaje' => 'Licencia inactiva'
+            ]);
+        }
 
-        if (now()->greaterThan($licencia->fecha_vencimiento)) {
+        if (
+            now()->greaterThan(
+                $licencia->fecha_vencimiento
+            )
+        ) {
             return response()->json([
                 'valida' => false,
                 'mensaje' => 'Licencia vencida'
@@ -76,26 +75,29 @@ if (
         if ($equipoId) {
 
             $activacion = Activacion::where(
-    'licencia_id',
-    $licencia->id
-)->first();
+                'licencia_id',
+                $licencia->id
+            )->first();
 
             if (!$activacion) {
 
                 Activacion::create([
-                    'licencia_id'      => $licencia->id,
-                    'equipo_id'        => $equipoId,
-                    'hostname'         => $hostname,
-                    'ip'               => $request->ip(),
-                    'ultima_conexion'  => now(),
+                    'licencia_id' => $licencia->id,
+                    'equipo_id' => $equipoId,
+                    'hostname' => $hostname,
+                    'ip' => $request->ip(),
+                    'ultima_conexion' => now(),
                 ]);
 
-            } elseif ($activacion->equipo_id !== $equipoId) {
+            } elseif (
+                $activacion->equipo_id !== $equipoId
+            ) {
 
                 return response()->json([
                     'valida' => false,
                     'mensaje' => 'Licencia activada en otro equipo'
                 ]);
+
             } else {
 
                 $activacion->update([
@@ -107,15 +109,31 @@ if (
         }
 
         return response()->json([
-    'valida' => true,
-    'cliente' => $licencia->escuela->nombre ?? '',
-    'sistema' => $licencia->sistema->nombre ?? '',
-    'plan' => $licencia->plan,
+            'valida' => true,
 
-    // IMPORTANTE PARA SCHOOLMANAGER
-    'limite_alumnos' => $licencia->limite_alumnos ?? 0,
+            'cliente' =>
+                $licencia->escuela->nombre ?? '',
 
-    'vence' => $licencia->fecha_vencimiento,
-]);
+            'sistema' =>
+                $licencia->sistema->nombre ?? '',
+
+            'plan' =>
+                $licencia->plan,
+
+            'precio' =>
+                $licencia->precio,
+
+            'duracion_meses' =>
+                $licencia->duracion_meses,
+
+            'cantidad_dispositivos' =>
+                $licencia->cantidad_dispositivos,
+
+            'limite_alumnos' =>
+                $licencia->limite_alumnos ?? 0,
+
+            'vence' =>
+                $licencia->fecha_vencimiento,
+        ]);
     }
 }
