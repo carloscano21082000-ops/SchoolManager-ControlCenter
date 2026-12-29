@@ -31,10 +31,13 @@ return new class extends Migration
             $table->decimal('precio', 10, 2)->default(0);
 
             $table->enum('estatus', [
-                'activa',
-                'vencida',
-                'suspendida'
-            ])->default('activa');
+    'disponible',
+    'vendida',
+    'activa',
+    'vencida',
+    'cancelada',
+    'suspendida'
+])->default('disponible');
 
             $table->text('observaciones')->nullable();
 
